@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>일상 도우미 - CSS 디스플레이 적용본</title>
+    <!-- 구글 폰트 (Noto Sans KR) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- QRCode.js 라이브러리 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        /* =========================================================
+           [공통 초기화 및 전체 레이아웃]
+           ========================================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            /* [Display 적용 1: flex] 모바일 앱 컨테이너를 화면 가로 중앙에 배치 */
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            background-color: #ffffff;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+            /* [Display 적용 2: flex (column)] 헤더 - 메인 - 하단바를 세로로 쌓음 */
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* =========================================================
+           [상단 헤더]
+           ========================================================= */
+        header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+
+        /* 상단 헤더 실제 명함 카드 디자인 (display: flex 적용) */
+        .header-business-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            max-width: 340px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+            border: 1px solid #bfdbfe;
+            border-left: 4px solid #2563eb;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+            text-align: left;
+        }
+
+        .header-card-img {
+            width: 56px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+            display: block;
+            flex-shrink: 0;
+            background-color: #e2e8f0;
+        }
+
+        .header-card-details {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .header-card-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-card-label {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 7px;
+            background-color: #2563eb;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .header-card-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .header-card-meta {
+            font-size: 12px;
+            color: #475569;
+            line-height: 1.4;
+        }
+
+        /* =========================================================
+           [메인 영역 & 화면 전환 (display: none / block)]
+           ========================================================= */
+        main {
+            flex: 1;
+            padding: 20px 20px 96px;
+            overflow-y: auto;
+        }
+
+        /* [Display 적용 3: none / block] 기본은 숨기고(.view-section), 선택된 탭(.active)만 표시 */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .section-sub {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 16px;
+        }
+
+        /* =========================================================
+           [하단 네비게이션 바 (display: flex)]
+           ========================================================= */
+        nav.bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 480px;
+            height: 70px;
+            background-color: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            border-radius: 18px 18px 0 0;
+            box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
+            z-index: 30;
+            /* [Display 적용 4: flex] 5개의 네비게이션 버튼을 가로로 균등 배치 */
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 6px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 8px 4px;
+            border-radius: 12px;
+            /* 아이콘과 텍스트를 세로 중앙 정렬 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            transition: color 0.2s, background-color 0.2s;
+        }
+
+        .nav-btn .nav-icon { font-size: 19px; line-height: 1; }
+        .nav-btn:hover { background-color: #f8fafc; }
+        .nav-btn.active { color: #2563eb; font-weight: 700; }
+
+        /* =========================================================
+           [공통 카드 & 유틸리티 정렬 클래스]
+           ========================================================= */
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        }
+
+        /* 양끝 정렬 (제목과 버튼을 좌우로 벌릴 때) */
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* 가로 정렬 (아이콘+텍스트, 입력창+버튼 등) */
+        .flex-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* [Display 적용 5: inline-flex] 콘텐츠 크기에 맞춰 유연하게 정렬되는 뱃지/버튼 */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            background-color: #ef4444;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background-color: #2563eb; color: #ffffff; width: 100%; }
+        .btn-green { background-color: #10b981; color: #ffffff; }
+        .btn-amber { background-color: #f59e0b; color: #ffffff; width: 100%; }
+        .btn-soft { background-color: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+        .btn-dark { background-color: #1e293b; color: #ffffff; width: 100%; }
+        .btn-naver { background-color: #03c75a; color: #ffffff; width: 100%; text-decoration: none; }
+        .btn-naver-outline { background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; width: 100%; text-decoration: none; }
+
+        input[type="text"], input[type="number"], input[type="tel"], input[type="date"], select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13px;
+            outline: none;
+            background-color: #ffffff;
+        }
+        input:focus, select:focus { border-color: #2563eb; }
+
+        /* =========================================================
+           [1. 홈 대시보드 - CSS Grid 핵심 적용]
+           ========================================================= */
+        .summary-widget {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .summary-widget:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
+        }
+        .widget-text { flex: 1; min-width: 0; }
+        .widget-text strong { display: block; font-size: 14px; color: #0f172a; margin-bottom: 2px; }
+        .widget-text span { font-size: 12px; color: #64748b; }
+
+        .sub-heading {
+            font-size: 15px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 12px;
+        }
+
+        /* [Display 적용 6: grid] 2열 x 2행 카드형 대시보드 레이아웃 */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .menu-card {
+            border: none;
+            border-radius: 18px;
+            padding: 18px 16px;
+            height: 136px;
+            text-align: left;
+            cursor: pointer;
+            /* 카드 내부 아이콘과 텍스트를 위/아래로 배치 */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .menu-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(15, 23, 42, 0.07);
+        }
+        .menu-card .card-emoji {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .menu-card h4 { font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 2px; }
+        .menu-card p { font-size: 11px; color: #475569; }
+
+        .bg-blue { background-color: #eff6ff; }
+        .bg-green { background-color: #ecfdf5; }
+        .bg-amber { background-color: #fffbeb; }
+        .bg-purple { background-color: #f5f3ff; }
+
+        /* =========================================================
+           [2. 약속 장소 찾기]
+           ========================================================= */
+        .locations-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .person-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background-color: #2563eb;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .result-box {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+        .result-box h3 { font-size: 17px; color: #1e3a8a; margin: 6px 0 4px; }
+        .result-box p { font-size: 12px; color: #475569; margin-bottom: 4px; }
+
+        .vote-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .vote-item {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        .vote-item:hover { border-color: #2563eb; background-color: #f8fafc; }
+        .vote-bar-bg {
+            width: 100%;
+            height: 8px;
+            background-color: #e2e8f0;
+            border-radius: 99px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .vote-bar-fill {
+            height: 100%;
+            background-color: #2563eb;
+            border-radius: 99px;
+            transition: width 0.3s ease;
+        }
+
+        /* =========================================================
+           [3. 디지털 서랍]
+           ========================================================= */
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .filter-btn {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 99px;
+            background-color: #f1f5f9;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .filter-btn.active { background-color: #0f172a; color: #ffffff; }
+
+        .drawer-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .drawer-item {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .del-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* =========================================================
+           [4. 생활 정산 계산기 - Grid 빠른 버튼 & Flex 스텝퍼]
+           ========================================================= */
+        /* [Display 적용 7: grid] 빠른 금액 버튼 4개를 4등분 균등 배치 */
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .quick-grid button {
+            padding: 7px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+        }
+        .quick-grid .reset-btn { color: #ef4444; }
+
+        .stepper {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 15px;
+        }
+        .stepper button {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .calc-result {
+            background-color: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 16px;
+            padding: 18px;
+        }
+        .calc-result .price { font-size: 20px; font-weight: 700; color: #b45309; }
+
+        /* =========================================================
+           [5. 나 & 디지털 명함 - Flex 카드 레이아웃]
+           ========================================================= */
+        .tag-wrap {
+            /* [Display 적용 8: flex + flex-wrap] 태그가 넘치면 자동 줄바꿈 */
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .tag {
+            font-size: 11px;
+            background-color: #f1f5f9;
+            color: #475569;
+            padding: 4px 10px;
+            border-radius: 99px;
+        }
+
+        .digital-card {
+            background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 18px;
+            /* 좌측 명함 정보, 우측 QR코드를 가로 양끝 배치 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 20px rgba(2, 132, 199, 0.22);
+        }
+        .digital-card-info h3 { font-size: 18px; margin-bottom: 3px; }
+        .digital-card-info p { font-size: 11px; opacity: 0.92; margin-bottom: 3px; }
+        .qr-wrap {
+            background-color: #ffffff;
+            padding: 8px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .qr-wrap span { color: #334155; font-size: 10px; font-weight: 700; margin-top: 4px; }
+
+        /* =========================================================
+           [커스텀 토스트 알림 메시지]
+           ========================================================= */
+        .toast {
+            position: fixed;
+            bottom: 84px;
+            left: 50%;
+            transform: translateX(-50%) translateY(12px);
+            background-color: rgba(15, 23, 42, 0.92);
+            color: #ffffff;
+            padding: 10px 18px;
+            border-radius: 99px;
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 50;
+            white-space: nowrap;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- 0. 공통 상단 헤더 (명함 카드형 디자인) -->
+        <header>
+            <h1 id="header-title">일상 도우미</h1>
+            <div class="header-business-card">
+                <img src="2S.jpg" alt="윤청현 명함 사진" class="header-card-img" onerror="if(!this.dataset.step){this.dataset.step='1';this.src='image_abbf86.jpg';}else if(this.dataset.step==='1'){this.dataset.step='2';this.src='6768 (2).jpg';}else if(this.dataset.step==='2'){this.dataset.step='3';this.src='사진.png';}else if(this.dataset.step==='3'){this.dataset.step='4';this.src='사진.jpg';}else{this.onerror=null;this.src='https://placehold.co/112x140/e2e8f0/475569?text=명함';}">
+                <div class="header-card-details">
+                    <div class="header-card-top">
+                        <span class="header-card-label">명함</span>
+                        <span class="header-card-name">윤청현</span>
+                    </div>
+                    <p class="header-card-meta">학과: 소프트웨어융합대학</p>
+                    <p class="header-card-meta">학번: 20263388</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- 메인 콘텐츠 영역 -->
+        <main>
+            <!-- ==========================================
+                 1. 홈 대시보드 (Home View)
+                 ========================================== -->
+            <section id="view-home" class="view-section active">
+                <p style="font-size:13px; color:#64748b; margin-bottom:2px;">오늘도 스마트한 하루 보내세요 👋</p>
+                <h2 class="section-title" style="margin-bottom:16px;">무엇을 도와드릴까요?</h2>
+
+                <!-- 오늘의 요약 위젯 (Flex 배치) -->
+                <div class="summary-widget" onclick="switchTab('drawer')">
+                    <span id="home-widget-badge" class="badge">D-3</span>
+                    <div class="widget-text">
+                        <strong id="home-widget-title">다가오는 일정</strong>
+                        <span id="home-widget-desc">데이터를 불러오는 중...</span>
+                    </div>
+                    <span style="color:#94a3b8; font-weight:700;">&gt;</span>
+                </div>
+
+                <!-- 주요 기능 바로가기 (2x2 Grid 배치) -->
+                <h3 class="sub-heading">주요 기능 바로가기</h3>
+                <div class="menu-grid">
+                    <button class="menu-card bg-blue" onclick="switchTab('meeting')">
+                        <div class="card-emoji">📍</div>
+                        <div>
+                            <h4>약속 장소</h4>
+                            <p>중간 지점 &amp; 시간 투표</p>
+                        </div>
+                    </button>
+                    <button class="menu-card bg-green" onclick="switchTab('drawer')">
+                        <div class="card-emoji">📦</div>
+                        <div>
+                            <h4>디지털 서랍</h4>
+                            <p>구독 &amp; 생필품 D-Day</p>
+                        </div>
+                    </button>
+                    <button class="menu-card bg-amber" onclick="switchTab('calculator')">
+                        <div class="card-emoji">💸</div>
+                        <div>
+                            <h4>정산 계산기</h4>
+                            <p>더치페이 &amp; 차등 정산</p>
+                        </div>
+                    </button>
+                    <button class="menu-card bg-purple" onclick="switchTab('about')">
+                        <div class="card-emoji">🪪</div>
+                        <div>
+                            <h4>나 &amp; 명함</h4>
+                            <p>제작자 소개 &amp; QR 생성</p>
+                        </div>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 2. 약속 장소 찾기 (Meeting View)
+                 ========================================== -->
+            <section id="view-meeting" class="view-section">
+                <div class="flex-between" style="margin-bottom:14px;">
+                    <div>
+                        <h2 class="section-title">공평한 중간 지점 📍</h2>
+                        <p class="section-sub" style="margin-bottom:0;">출발역의 무게중심 좌표를 계산해요.</p>
+                    </div>
+                    <button type="button" id="add-person-btn" class="btn btn-soft">+ 인원 추가</button>
+                </div>
+
+                <div class="card">
+                    <div id="locations-container" class="locations-list">
+                        <div class="flex-row">
+                            <span class="person-num">1</span>
+                            <input type="text" class="location-input" placeholder="출발역 입력 (예: 부산대역)" value="부산대역">
+                        </div>
+                        <div class="flex-row">
+                            <span class="person-num">2</span>
+                            <input type="text" class="location-input" placeholder="출발역 입력 (예: 경성대부경대역)" value="경성대부경대역">
+                        </div>
+                    </div>
+                    <button type="button" id="find-mid-btn" class="btn btn-primary">중간 지점 &amp; 추천역 찾기</button>
+                </div>
+
+                <!-- 산출 결과 카드 -->
+                <div id="result-station-card" class="result-box hidden">
+                    <span class="badge" style="background-color:#2563eb;">최적 중간 지점 추천</span>
+                    <h3 id="mid-station-name">서면역</h3>
+                    <p id="mid-coords-text">좌표 정보</p>
+                    <p id="recommend-spots" style="font-weight:600; color:#1e293b; margin-bottom:10px;">추천 스팟</p>
+                    <button type="button" id="open-mid-naver-btn" class="btn btn-naver">🧭 추천역 네이버 지도 네비게이션 열기</button>
+                </div>
+
+                <!-- 네이버 지도 네비게이션 바로가기 카드 -->
+                <div class="card">
+                    <h3 class="sub-heading">네이버 지도 네비게이션 🧭</h3>
+                    <p class="section-sub" style="margin-bottom:10px;">목적지를 입력하거나 네이버 지도를 바로 열어 길찾기를 시작하세요.</p>
+                    <div class="flex-row" style="margin-bottom:8px;">
+                        <input type="text" id="naver-dest-input" placeholder="목적지 입력 (예: 서면역, 부산역)">
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <button type="button" id="naver-nav-btn" class="btn btn-naver">🚀 목적지로 네이버 지도 열기</button>
+                        <a href="https://map.naver.com/p?c=15.00,0,0,0,dh" target="_blank" rel="noopener noreferrer" class="btn btn-naver-outline">🗺️ 네이버 지도 기본 화면 바로가기</a>
+                    </div>
+                </div>
+
+                <!-- 모임 시간대 간편 투표 -->
+                <div class="card">
+                    <h3 class="sub-heading">모임 시간대 간편 투표 ⏰</h3>
+                    <p class="section-sub" style="margin-bottom:12px;">편한 시간대를 터치해 투표하세요.</p>
+                    <div id="vote-list" class="vote-list">
+                        <div class="vote-item" data-index="0">
+                            <div class="flex-between" style="font-size:13px; font-weight:700;">
+                                <span>금요일 오후 6:30</span>
+                                <span class="vote-count" style="color:#2563eb;">2표 (50%)</span>
+                            </div>
+                            <div class="vote-bar-bg"><div class="vote-bar-fill" style="width:50%;"></div></div>
+                        </div>
+                        <div class="vote-item" data-index="1">
+                            <div class="flex-between" style="font-size:13px; font-weight:700;">
+                                <span>토요일 오후 2:00</span>
+                                <span class="vote-count" style="color:#2563eb;">1표 (25%)</span>
+                            </div>
+                            <div class="vote-bar-bg"><div class="vote-bar-fill" style="width:25%;"></div></div>
+                        </div>
+                        <div class="vote-item" data-index="2">
+                            <div class="flex-between" style="font-size:13px; font-weight:700;">
+                                <span>일요일 오후 4:00</span>
+                                <span class="vote-count" style="color:#2563eb;">1표 (25%)</span>
+                            </div>
+                            <div class="vote-bar-bg"><div class="vote-bar-fill" style="width:25%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 3. 디지털 서랍 (Drawer View)
+                 ========================================== -->
+            <section id="view-drawer" class="view-section">
+                <div class="flex-between" style="margin-bottom:14px;">
+                    <div>
+                        <h2 class="section-title">나의 구독 &amp; 소모품 📦</h2>
+                        <p class="section-sub" style="margin-bottom:0;">결제일과 교체 주기를 놓치지 마세요.</p>
+                    </div>
+                    <button id="toggle-form-btn" class="btn btn-green">+ 등록</button>
+                </div>
+
+                <!-- 등록 폼 (display: none 토글) -->
+                <div id="drawer-form-container" class="card hidden" style="background-color:#f8fafc;">
+                    <form id="drawer-form" style="display:flex; flex-direction:column; gap:10px;">
+                        <div class="flex-row">
+                            <select id="item-category" style="width:40%;">
+                                <option value="구독">🎬 구독</option>
+                                <option value="생필품">🪥 생필품</option>
+                            </select>
+                            <input type="text" id="item-name" placeholder="항목명 (예: 넷플릭스)" required>
+                        </div>
+                        <div class="flex-row">
+                            <label for="item-date" style="font-size:13px; font-weight:600; width:64px;">예정일</label>
+                            <input type="date" id="item-date" required>
+                        </div>
+                        <button type="submit" class="btn btn-dark">서랍에 저장하기</button>
+                    </form>
+                </div>
+
+                <!-- 필터 탭 -->
+                <div class="filter-tabs">
+                    <button class="filter-btn active" data-filter="ALL">전체</button>
+                    <button class="filter-btn" data-filter="구독">구독 서비스</button>
+                    <button class="filter-btn" data-filter="생필품">생필품</button>
+                </div>
+
+                <!-- 목록 컨테이너 -->
+                <div id="drawer-list" class="drawer-list"></div>
+            </section>
+
+            <!-- ==========================================
+                 4. 생활 정산 계산기 (Calculator View)
+                 ========================================== -->
+            <section id="view-calculator" class="view-section">
+                <h2 class="section-title">스마트 더치페이 💸</h2>
+                <p class="section-sub">비음주자 제외 등 차등 정산도 한 번에 계산해요.</p>
+
+                <div class="card">
+                    <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">총 결제 금액 (원)</label>
+                    <input type="number" id="total-amount" placeholder="0" min="0" step="1000" style="text-align:right; font-size:16px; font-weight:700;">
+                    <div class="quick-grid">
+                        <button type="button" class="quick-add" data-add="10000">+1만</button>
+                        <button type="button" class="quick-add" data-add="50000">+5만</button>
+                        <button type="button" class="quick-add" data-add="100000">+10만</button>
+                        <button type="button" id="reset-amount" class="reset-btn">초기화</button>
+                    </div>
+
+                    <div class="flex-between" style="margin-top:16px; padding-top:14px; border-top:1px solid #f1f5f9;">
+                        <span style="font-size:13px; font-weight:700;">전체 참여 인원</span>
+                        <div class="stepper">
+                            <button type="button" id="total-minus">-</button>
+                            <span><span id="total-people">4</span>명</span>
+                            <button type="button" id="total-plus">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 차등 정산 옵션 카드 -->
+                <div class="card">
+                    <label class="flex-between" style="cursor:pointer;">
+                        <div>
+                            <strong style="font-size:14px; display:block;">차등 정산 (특정 인원 제외)</strong>
+                            <span style="font-size:11px; color:#64748b;">주류비 등 별도 항목을 일부 인원만 부담할 때</span>
+                        </div>
+                        <input type="checkbox" id="diff-toggle" style="width:18px; height:18px;">
+                    </label>
+
+                    <div id="diff-options" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px solid #f1f5f9;">
+                        <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">별도 항목 금액 (예: 주류비)</label>
+                        <input type="number" id="extra-amount" placeholder="0" min="0" step="1000" style="text-align:right; font-weight:700;">
+
+                        <div class="flex-between" style="margin-top:12px;">
+                            <span style="font-size:13px; font-weight:700;">제외 인원 (비음주자)</span>
+                            <div class="stepper">
+                                <button type="button" id="exclude-minus">-</button>
+                                <span><span id="exclude-people">1</span>명</span>
+                                <button type="button" id="exclude-plus">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 실시간 정산 결과 보드 -->
+                <div class="calc-result">
+                    <p style="font-size:11px; font-weight:700; color:#d97706; margin-bottom:10px;">실시간 정산 결과 (10원 단위 절사)</p>
+                    <div class="flex-between" style="margin-bottom:8px;">
+                        <strong id="label-main-group" style="font-size:14px;">1인당 내야 할 금액 (4명)</strong>
+                        <span id="amount-main-group" class="price">0원</span>
+                    </div>
+                    <div id="result-exclude-row" class="flex-between hidden" style="padding-top:8px; border-top:1px dashed #fcd34d; margin-bottom:10px;">
+                        <span id="label-exclude-group" style="font-size:13px; color:#64748b;">제외 인원 금액 (1명)</span>
+                        <strong id="amount-exclude-group" style="font-size:16px; color:#334155;">0원</strong>
+                    </div>
+                    <button type="button" id="copy-result-btn" class="btn btn-amber" style="margin-top:8px;">정산 내역 텍스트 복사하기</button>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 5. 나 & 디지털 명함 (About View)
+                 ========================================== -->
+            <section id="view-about" class="view-section">
+                <h2 class="section-title">제작자 소개 &amp; QR 명함 🪪</h2>
+                <p class="section-sub">프로젝트 개발 정보와 실시간 명함 생성기입니다.</p>
+
+                <div class="card" style="background-color:#f8fafc;">
+                    <span class="badge" style="background-color:#4f46e5; margin-bottom:8px;">소프트웨어융합대학 1학년</span>
+                    <h3 style="font-size:18px; margin-bottom:4px;">윤청현 (학번: 20263388)</h3>
+                    <p style="font-size:13px; color:#475569; line-height:1.5;">
+                        "일상의 작은 불편함을 코드로 해결하는 풀스택 개발자를 꿈꿉니다."
+                    </p>
+                    <div class="tag-wrap">
+                        <span class="tag">#HTML5</span>
+                        <span class="tag">#CSS_Display</span>
+                        <span class="tag">#Flexbox</span>
+                        <span class="tag">#Grid</span>
+                        <span class="tag">#VanillaJS</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="sub-heading">나만의 QR 명함 만들기 ✨</h3>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <input type="text" id="input-name" placeholder="이름 (예: 윤청현)">
+                        <input type="text" id="input-role" placeholder="소속 (예: 소프트웨어융합대학 1학년)">
+                        <input type="tel" id="input-phone" placeholder="연락처 (예: 010-1234-5678)">
+                    </div>
+                </div>
+
+                <!-- 실시간 명함 미리보기 (정보 + QR코드 배치) -->
+                <div class="digital-card">
+                    <div class="digital-card-info">
+                        <span style="font-size:10px; letter-spacing:1.2px; opacity:0.8;">DIGITAL CARD</span>
+                        <h3 id="preview-name">윤청현</h3>
+                        <p id="preview-role">소프트웨어융합대학 1학년</p>
+                        <p style="margin-top:8px;">📞 <span id="preview-phone">010-1234-5678</span></p>
+                    </div>
+                    <div class="qr-wrap">
+                        <div id="qrcode"></div>
+                        <span>스캔하여 연락</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 하단 고정 네비게이션 바 -->
+        <nav class="bottom-nav">
+            <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+                <span class="nav-icon">🏠</span><span>홈</span>
+            </button>
+            <button class="nav-btn" data-tab="meeting" onclick="switchTab('meeting')">
+                <span class="nav-icon">📍</span><span>약속</span>
+            </button>
+            <button class="nav-btn" data-tab="drawer" onclick="switchTab('drawer')">
+                <span class="nav-icon">📦</span><span>서랍</span>
+            </button>
+            <button class="nav-btn" data-tab="calculator" onclick="switchTab('calculator')">
+                <span class="nav-icon">💸</span><span>계산</span>
+            </button>
+            <button class="nav-btn" data-tab="about" onclick="switchTab('about')">
+                <span class="nav-icon">🪪</span><span>나</span>
+            </button>
+        </nav>
+
+        <!-- 커스텀 토스트 알림 -->
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <!-- ==========================================
+         자바스크립트 (핵심 기능 로직)
+         ========================================== -->
+    <script>
+        /* 공통 토스트 알림 함수 */
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        /* 1. 탭 네비게이션 (display: none / block 클래스 전환) */
+        const tabTitles = {
+            home: '일상 도우미',
+            meeting: '약속 장소 찾기',
+            drawer: '디지털 서랍',
+            calculator: '생활 정산 계산기',
+            about: '나 & 디지털 명함'
+        };
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(`view-${tabName}`).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+
+            document.getElementById('header-title').textContent = tabTitles[tabName];
+            if (tabName === 'home') updateHomeSummaryWidget();
+        }
+
+        /* 2. 디지털 서랍 CRUD 및 홈 위젯 연동 */
+        const DRAWER_STORAGE_KEY = 'daily_helper_drawer_css_v1';
+        let currentFilter = 'ALL';
+
+        function initDrawerData() {
+            if (!localStorage.getItem(DRAWER_STORAGE_KEY)) {
+                const d1 = new Date(); d1.setDate(d1.getDate() + 3);
+                const d2 = new Date(); d2.setDate(d2.getDate() + 12);
+                localStorage.setItem(DRAWER_STORAGE_KEY, JSON.stringify([
+                    { id: 1, category: '구독', name: '넷플릭스 결제', date: d1.toISOString().split('T')[0] },
+                    { id: 2, category: '생필품', name: '칫솔 교체', date: d2.toISOString().split('T')[0] }
+                ]));
+            }
+        }
+
+        function getDrawerItems() {
+            try {
+                initDrawerData();
+                return JSON.parse(localStorage.getItem(DRAWER_STORAGE_KEY) || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveDrawerItems(items) {
+            try {
+                localStorage.setItem(DRAWER_STORAGE_KEY, JSON.stringify(items));
+            } catch (e) {
+                console.error('저장소 오류:', e);
+            }
+            updateHomeSummaryWidget();
+        }
+
+        function calcDDay(dateStr) {
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const target = new Date(dateStr); target.setHours(0, 0, 0, 0);
+            const diff = Math.ceil((target - today) / 86400000);
+            if (diff === 0) return { text: 'D-Day', color: '#ef4444' };
+            if (diff > 0) return { text: `D-${diff}`, color: diff <= 3 ? '#ef4444' : '#2563eb' };
+            return { text: `D+${Math.abs(diff)}`, color: '#64748b' };
+        }
+
+        function updateHomeSummaryWidget() {
+            const badge = document.getElementById('home-widget-badge');
+            const title = document.getElementById('home-widget-title');
+            const desc = document.getElementById('home-widget-desc');
+            const items = getDrawerItems().sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            if (!items.length) {
+                badge.textContent = '알림';
+                badge.style.backgroundColor = '#8b5cf6';
+                title.textContent = '등록된 일정이 없습니다';
+                desc.textContent = '터치해서 서랍에 일정을 추가하세요!';
+                return;
+            }
+            const near = items[0];
+            const dd = calcDDay(near.date);
+            badge.textContent = dd.text;
+            badge.style.backgroundColor = dd.color;
+            title.textContent = `[${near.category}] ${near.name}`;
+            desc.textContent = `예정일: ${near.date} · 터치하여 서랍 열기`;
+        }
+
+        function renderDrawer() {
+            const list = document.getElementById('drawer-list');
+            const items = getDrawerItems().sort((a, b) => new Date(a.date) - new Date(b.date));
+            const filtered = currentFilter === 'ALL' ? items : items.filter(i => i.category === currentFilter);
+
+            if (!filtered.length) {
+                list.innerHTML = `<div class="card" style="text-align:center; color:#94a3b8; font-size:13px;">등록된 항목이 없습니다.</div>`;
+                return;
+            }
+
+            list.innerHTML = '';
+            filtered.forEach(item => {
+                const dd = calcDDay(item.date);
+                const el = document.createElement('div');
+                el.className = 'drawer-item';
+                el.innerHTML = `
+                    <div class="flex-row" style="gap:12px;">
+                        <span class="badge" style="background-color:${dd.color}; min-width:54px;">${dd.text}</span>
+                        <div>
+                            <span style="font-size:11px; color:#64748b;">${item.category}</span>
+                            <h4 style="font-size:14px; color:#0f172a;">${item.name}</h4>
+                            <span style="font-size:11px; color:#94a3b8;">예정일: ${item.date}</span>
+                        </div>
+                    </div>
+                    <button class="del-btn" onclick="delDrawer(${item.id})">삭제</button>
+                `;
+                list.appendChild(el);
+            });
+        }
+
+        document.getElementById('toggle-form-btn').addEventListener('click', () => {
+            document.getElementById('drawer-form-container').classList.toggle('hidden');
+        });
+
+        document.getElementById('drawer-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const cat = document.getElementById('item-category').value;
+            const nm = document.getElementById('item-name').value.trim();
+            const dt = document.getElementById('item-date').value;
+            if (!nm || !dt) return;
+            saveDrawerItems([...getDrawerItems(), { id: Date.now(), category: cat, name: nm, date: dt }]);
+            e.target.reset();
+            document.getElementById('drawer-form-container').classList.add('hidden');
+            renderDrawer();
+            showToast('서랍에 저장되었습니다.');
+        });
+
+        window.delDrawer = (id) => {
+            saveDrawerItems(getDrawerItems().filter(i => i.id !== id));
+            renderDrawer();
+            showToast('항목이 삭제되었습니다.');
+        };
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                renderDrawer();
+            });
+        });
+
+        /* 3. 약속 장소 찾기 (무게중심 계산 & 투표) */
+        const locBox = document.getElementById('locations-container');
+        document.getElementById('add-person-btn').addEventListener('click', () => {
+            if (locBox.children.length >= 4) return showToast('최대 4명까지 입력할 수 있습니다.');
+            const num = locBox.children.length + 1;
+            const row = document.createElement('div');
+            row.className = 'flex-row';
+            row.innerHTML = `
+                <span class="person-num">${num}</span>
+                <input type="text" class="location-input" placeholder="출발역 입력 (예: 서면역)">
+                <button type="button" class="del-btn" onclick="this.parentElement.remove()">삭제</button>
+            `;
+            locBox.appendChild(row);
+        });
+
+        const stDB = [
+            { n: '부산대역', lat: 35.2296, lng: 129.0893, s: '☕ 부산대 앞 카페거리 & 스터디룸' },
+            { n: '경성대부경대역', lat: 35.1375, lng: 129.1005, s: '🍽️ 대연동 대학가 맛집 & 보드게임카페' },
+            { n: '서면역', lat: 35.1578, lng: 129.0600, s: '☕ 전포 카페거리 & 1·2호선 환승 중심지' },
+            { n: '해운대역', lat: 35.1631, lng: 129.1585, s: '🌊 해리단길 카페 & 해변 산책로' },
+            { n: '강남역', lat: 37.4979, lng: 127.0276, s: '☕ 강남역 카페거리 & 모임 공간' }
+        ];
+
+        const NAVER_MAP_BASE_URL = 'https://map.naver.com/p?c=15.00,0,0,0,dh';
+        let currentMidStation = '서면역';
+
+        document.getElementById('find-mid-btn').addEventListener('click', () => {
+            const vals = [...document.querySelectorAll('.location-input')].map(i => i.value.trim()).filter(Boolean);
+            if (vals.length < 2) return showToast('최소 2곳 이상의 출발역을 입력하세요!');
+            const mat = vals.map(q => stDB.find(st => st.n.includes(q)) || { n: q, lat: 35.1578, lng: 129.0600 });
+            const aLat = mat.reduce((s, c) => s + c.lat, 0) / mat.length;
+            const aLng = mat.reduce((s, c) => s + c.lng, 0) / mat.length;
+
+            let close = stDB[0], minD = Infinity;
+            stDB.forEach(st => {
+                const d = Math.pow(aLat - st.lat, 2) + Math.pow(aLng - st.lng, 2);
+                if (d < minD) { minD = d; close = st; }
+            });
+
+            currentMidStation = close.n;
+            document.getElementById('mid-station-name').textContent = close.n;
+            document.getElementById('mid-coords-text').textContent = `산출 무게중심 좌표: 위도 ${aLat.toFixed(4)}, 경도 ${aLng.toFixed(4)}`;
+            document.getElementById('recommend-spots').textContent = `추천 스팟: ${close.s}`;
+            document.getElementById('naver-dest-input').value = close.n;
+            document.getElementById('result-station-card').classList.remove('hidden');
+        });
+
+        /* 네이버 지도 네비게이션 연동 함수 */
+        function openNaverMap(destination) {
+            const query = (destination || '').trim();
+            const targetUrl = query
+                ? `https://map.naver.com/p/search/${encodeURIComponent(query)}?c=15.00,0,0,0,dh`
+                : NAVER_MAP_BASE_URL;
+            window.open(targetUrl, '_blank', 'noopener,noreferrer');
+            showToast(query ? `'${query}' 네이버 지도로 이동합니다.` : '네이버 지도를 엽니다.');
+        }
+
+        document.getElementById('open-mid-naver-btn').addEventListener('click', () => {
+            openNaverMap(currentMidStation);
+        });
+
+        document.getElementById('naver-nav-btn').addEventListener('click', () => {
+            const dest = document.getElementById('naver-dest-input').value;
+            openNaverMap(dest);
+        });
+
+        let votes = [2, 1, 1];
+        document.querySelectorAll('.vote-item').forEach(el => {
+            el.addEventListener('click', () => {
+                votes[Number(el.dataset.index)]++;
+                const tot = votes.reduce((a, b) => a + b, 0);
+                document.querySelectorAll('.vote-item').forEach((item, i) => {
+                    const pct = Math.round((votes[i] / tot) * 100);
+                    item.querySelector('.vote-count').textContent = `${votes[i]}표 (${pct}%)`;
+                    item.querySelector('.vote-bar-fill').style.width = `${pct}%`;
+                });
+                showToast('투표가 반영되었습니다!');
+            });
+        });
+
+        /* 4. 생활 정산 계산기 */
+        const tAmt = document.getElementById('total-amount');
+        const eAmt = document.getElementById('extra-amount');
+        const diffTog = document.getElementById('diff-toggle');
+        let tPpl = 4, ePpl = 1;
+
+        function calcSplit() {
+            const tVal = Number(tAmt.value) || 0;
+            if (ePpl >= tPpl) {
+                ePpl = Math.max(1, tPpl - 1);
+                document.getElementById('exclude-people').textContent = ePpl;
+            }
+
+            if (!diffTog.checked) {
+                document.getElementById('result-exclude-row').classList.add('hidden');
+                document.getElementById('label-main-group').textContent = `1인당 내야 할 금액 (${tPpl}명)`;
+                document.getElementById('amount-main-group').textContent = (Math.floor((tPpl > 0 ? tVal / tPpl : 0) / 10) * 10).toLocaleString() + '원';
+            } else {
+                document.getElementById('result-exclude-row').classList.remove('hidden');
+                const eVal = Math.min(Number(eAmt.value) || 0, tVal);
+                const bPer = (tVal - eVal) / tPpl;
+                const activePpl = tPpl - ePpl;
+                document.getElementById('label-main-group').textContent = `일반 참여자 1인당 (${activePpl}명)`;
+                document.getElementById('amount-main-group').textContent = (Math.floor((bPer + (eVal / activePpl)) / 10) * 10).toLocaleString() + '원';
+                document.getElementById('label-exclude-group').textContent = `제외 인원 1인당 (${ePpl}명)`;
+                document.getElementById('amount-exclude-group').textContent = (Math.floor(bPer / 10) * 10).toLocaleString() + '원';
+            }
+        }
+
+        document.querySelectorAll('.quick-add').forEach(b => b.addEventListener('click', () => {
+            tAmt.value = (Number(tAmt.value) || 0) + Number(b.dataset.add);
+            calcSplit();
+        }));
+        document.getElementById('reset-amount').addEventListener('click', () => { tAmt.value = ''; eAmt.value = ''; calcSplit(); });
+        document.getElementById('total-minus').addEventListener('click', () => { if (tPpl > 2) { tPpl--; document.getElementById('total-people').textContent = tPpl; calcSplit(); } });
+        document.getElementById('total-plus').addEventListener('click', () => { if (tPpl < 30) { tPpl++; document.getElementById('total-people').textContent = tPpl; calcSplit(); } });
+        document.getElementById('exclude-minus').addEventListener('click', () => { if (ePpl > 1) { ePpl--; document.getElementById('exclude-people').textContent = ePpl; calcSplit(); } });
+        document.getElementById('exclude-plus').addEventListener('click', () => { if (ePpl < tPpl - 1) { ePpl++; document.getElementById('exclude-people').textContent = ePpl; calcSplit(); } });
+        diffTog.addEventListener('change', () => {
+            document.getElementById('diff-options').classList.toggle('hidden', !diffTog.checked);
+            calcSplit();
+        });
+        tAmt.addEventListener('input', calcSplit);
+        eAmt.addEventListener('input', calcSplit);
+
+        document.getElementById('copy-result-btn').addEventListener('click', () => {
+            const v = Number(tAmt.value) || 0;
+            if (!v) return showToast('먼저 금액을 입력하세요!');
+            let txt = `[일상 도우미 정산]\n총 결제: ${v.toLocaleString()}원\n• ${document.getElementById('label-main-group').textContent}: ${document.getElementById('amount-main-group').textContent}`;
+            if (diffTog.checked) txt += `\n• ${document.getElementById('label-exclude-group').textContent}: ${document.getElementById('amount-exclude-group').textContent}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).then(() => showToast('정산 내역이 복사되었습니다!'));
+            } else {
+                const tmp = document.createElement('textarea');
+                tmp.value = txt;
+                document.body.appendChild(tmp);
+                tmp.select();
+                document.execCommand('copy');
+                document.body.removeChild(tmp);
+                showToast('정산 내역이 복사되었습니다!');
+            }
+        });
+
+        /* 5. 디지털 명함 (QR 생성) */
+        const iNm = document.getElementById('input-name');
+        const iRole = document.getElementById('input-role');
+        const iPh = document.getElementById('input-phone');
+        const qrBox = document.getElementById('qrcode');
+
+        function updateQR() {
+            document.getElementById('preview-name').textContent = iNm.value.trim() || '윤청현';
+            document.getElementById('preview-role').textContent = iRole.value.trim() || '소프트웨어융합대학 1학년';
+            document.getElementById('preview-phone').textContent = iPh.value.trim() || '010-1234-5678';
+
+            qrBox.innerHTML = '';
+            const qStr = `TEL:${iPh.value.trim() || '010-1234-5678'}`;
+            try {
+                new QRCode(qrBox, { text: qStr, width: 76, height: 76, correctLevel: QRCode.CorrectLevel.L });
+            } catch (e) {
+                console.error('QR 생성 오류 방어:', e);
+            }
+        }
+        [iNm, iRole, iPh].forEach(el => el.addEventListener('input', updateQR));
+
+        // 초기 실행
+        window.onload = () => {
+            updateHomeSummaryWidget();
+            renderDrawer();
+            calcSplit();
+            updateQR();
+        };
+    </script>
+</body>
+</html>
